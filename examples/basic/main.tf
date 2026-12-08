@@ -1,17 +1,27 @@
-# Each example must independently pass `terraform init -backend=false && terraform validate`
-# - this catalog's shared CI only validates the module root, not examples/, so this
-# is the only check that catches an example going stale. No real credentials needed.
-#
-# terraform {
-#   required_version = ">= 1.5.0"
-#   required_providers {
-#     <provider> = { source = "...", version = "~> X.0" }
-#   }
-# }
-#
-# provider "<provider>" { ... }
-#
-# module "this" {
-#   source = "../../"
-#   ...
-# }
+terraform {
+  required_version = ">= 1.5.0"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 8.0"
+    }
+  }
+}
+
+provider "google" {
+  project = "example-project"
+  region  = "europe-west1"
+}
+
+module "this" {
+  source = "../../"
+
+  project_id   = "example-project"
+  service_name = "basic-api"
+  location     = "europe-west1"
+  image        = "europe-docker.pkg.dev/example-project/apps/basic-api:1.0.0"
+
+  env_vars = {
+    LOG_LEVEL = "info"
+  }
+}
